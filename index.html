@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Special 1st Year Anniversary</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Georgia,serif;}
+
+html, body{
+  height:100%;
+  overflow:hidden;
+}
+
+body{
+  background:radial-gradient(circle at center,#8b001f,#3a0007);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  overscroll-behavior:none;
+  touch-action:none;
+}
+
+/* LOCK SCREEN - SAME WINE THEME */
+.lockScreen{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center,#8b001f,#3a0007);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:50;
+  padding:20px;
+}
+.lockScreen h2{
+  margin-bottom:20px;
+  font-size:clamp(18px,4vw,22px);
+}
+.lockScreen input{
+  padding:14px 20px;
+  font-size:18px;
+  border:none;
+  border-radius:40px;
+  text-align:center;
+  outline:none;
+  background:#2b0008;
+  color:white;
+  box-shadow:0 0 20px rgba(255,255,255,0.4);
+}
+
+/* CURTAINS */
+.curtain{
+  position:absolute;
+  top:0;
+  width:50%;
+  height:100%;
+  z-index:40;
+  transition:transform 3s ease-in-out;
+}
+.left{
+  left:0;
+  background:repeating-linear-gradient(to right,#7b001e 0px,#9c0026 20px,#7b001e 40px);
+  box-shadow:inset -30px 0 50px rgba(0,0,0,0.8);
+}
+.right{
+  right:0;
+  background:repeating-linear-gradient(to left,#7b001e 0px,#9c0026 20px,#7b001e 40px);
+  box-shadow:inset 30px 0 50px rgba(0,0,0,0.8);
+}
+.openLeft{transform:translateX(-110%);}
+.openRight{transform:translateX(110%);}
+
+/* TEXT */
+.container{
+  position:absolute;
+  width:90%;
+  max-width:700px;
+  font-size:clamp(16px,4vw,24px);
+  opacity:0;
+  z-index:5;
+}
+.line{
+  opacity:0;
+  transition:opacity 1s ease;
+  margin:8px 0;
+}
+.show{opacity:1;}
+
+/* HEARTS */
+.fallingHeart{
+  position:fixed;
+  top:0;
+  font-size:14px;
+  animation:fall linear infinite;
+  color:#ff4d6d;
+  z-index:10;
+}
+@keyframes fall{
+  0%{transform:translateY(0);opacity:1;}
+  100%{transform:translateY(100vh);opacity:0;}
+}
+
+/* CANVAS */
+canvas{
+  position:absolute;
+  inset:0;
+  z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="lockScreen" id="lockScreen">
+  <h2>What is the name you love the most for me? 🤍</h2>
+  <input type="text" id="passInput" placeholder="Type here...">
+</div>
+
+<div class="curtain left" id="leftCurtain"></div>
+<div class="curtain right" id="rightCurtain"></div>
+
+<div class="container" id="textContainer">
+  <div class="line" id="textLine"></div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const correctPass="shohar g";
+let started=false;
+let unlocked=false;
+let heartInterval;
+let fireworkInterval;
+
+const lines=[
+"💌 From Abdul Ahad",
+"To Arfa Abdul Ahad 🤍",
+"My beloved Arfa,",
+"Today, as we complete one beautiful year of us, my heart is filled with gratitude to Allah.",
+"When I look back, I don’t just see twelve months passing…",
+"I see a bond that was built on sincere intentions, patience, and countless silent duas.",
+"What we share is not something temporary.",
+"It is not based on fleeting emotions.",
+"It is something we have protected for the sake of Allah — with respect, dignity, and pure intentions.",
+"Even though distance may exist between us,",
+"there has never been distance between our hearts.",
+"You have always been in my prayers.",
+"And my heart knows — it has always been only you.",
+"This year did not just bring us closer,",
+"it made us stronger.",
+"We stayed loyal in the hard days,",
+"grateful in the easy ones,",
+"and patient when things felt heavy.",
+"I love you not just with feelings,",
+"but with responsibility.",
+"With respect.",
+"With loyalty.",
+"And with the intention of a halal and blessed future together.",
+"You are my honor.",
+"You are my peace.",
+"You are my comfort after every storm.",
+"And In Sha Allah, you are my forever in this world and the next.",
+"May Allah keep our hearts sincere,",
+"our intentions pure,",
+"and our love protected from every harm.",
+"May He write us for each other in the most beautiful way — in dunya and akhirah.",
+"Happy 1st Anniversary, my Arfa Abdul Ahad 🤍",
+"Always yours,",
+"Abdul Ahad"
+];
+
+let i=0;
+const input=document.getElementById("passInput");
+const textLine=document.getElementById("textLine");
+const textContainer=document.getElementById("textContainer");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+function resizeCanvas(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+resizeCanvas();
+
+window.addEventListener("resize",()=>{
+  if(unlocked){
+    resizeCanvas();
+  }
+});
+
+input.addEventListener("input",function(){
+  if(input.value.toLowerCase()===correctPass && !started){
+    started=true;
+    startSequence();
+  }
+});
+
+function startSequence(){
+  unlocked=true;
+  document.getElementById("lockScreen").style.display="none";
+  document.getElementById("leftCurtain").classList.add("openLeft");
+  document.getElementById("rightCurtain").classList.add("openRight");
+  startHearts();
+  startFireworks();
+  setTimeout(()=>{
+    textContainer.style.opacity="1";
+    showNextLine();
+  },3000);
+}
+
+function showNextLine(){
+  textLine.classList.remove("show");
+  setTimeout(()=>{
+    textLine.innerHTML=lines[i];
+    textLine.classList.add("show");
+    i++;
+    if(i<lines.length){
+      setTimeout(showNextLine,3500);
+    }
+  },500);
+}
+
+/* HEARTS */
+function startHearts(){
+  heartInterval=setInterval(()=>{
+    let heart=document.createElement("div");
+    heart.className="fallingHeart";
+    heart.innerHTML="❤";
+    heart.style.left=Math.random()*100+"%";
+    heart.style.animationDuration=(8+Math.random()*5)+"s";
+    heart.style.fontSize=(12+Math.random()*10)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),12000);
+  },500);
+}
+
+/* FIREWORKS */
+let fireworks=[],particles=[];
+
+function startFireworks(){
+  fireworkInterval=setInterval(()=>{
+    fireworks.push({
+      x:Math.random()*canvas.width,
+      y:canvas.height,
+      targetY:Math.random()*canvas.height*0.5+100,
+      speed:6,
+      color:"#fff7d0"
+    });
+  },1500);
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  ctx.fillStyle="rgba(59,0,7,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  for(let f=fireworks.length-1;f>=0;f--){
+    let fw=fireworks[f];
+    fw.y-=fw.speed;
+
+    ctx.fillStyle=fw.color;
+    ctx.fillRect(fw.x,fw.y,2,8);
+
+    if(fw.y<=fw.targetY){
+      for(let p=0;p<60;p++){
+        particles.push({
+          x:fw.x,
+          y:fw.y,
+          angle:Math.random()*2*Math.PI,
+          speed:Math.random()*5+2,
+          alpha:1,
+          decay:Math.random()*0.02+0.01,
+          color:fw.color
+        });
+      }
+      fireworks.splice(f,1);
+    }
+  }
+
+  for(let p=particles.length-1;p>=0;p--){
+    let part=particles[p];
+    part.x+=Math.cos(part.angle)*part.speed;
+    part.y+=Math.sin(part.angle)*part.speed;
+    part.alpha-=part.decay;
+
+    ctx.globalAlpha=part.alpha;
+    ctx.shadowBlur=8;
+    ctx.shadowColor=part.color;
+    ctx.fillStyle=part.color;
+    ctx.beginPath();
+    ctx.arc(part.x,part.y,2,0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.globalAlpha=1;
+
+    if(part.alpha<=0){
+      particles.splice(p,1);
+    }
+  }
+}
+
+animate();
+</script>
+
+</body>
+</html>
